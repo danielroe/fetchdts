@@ -4,6 +4,12 @@ import { describe, expect, it } from 'vitest'
 import { compileRoutes } from '../src/compiler'
 import { DynamicParam, WildcardParam } from '../src/tree'
 
+declare module '../src/compiler' {
+  interface RouteMetadataExtension {
+    cachePolicy: unknown
+  }
+}
+
 const api: Route[] = [
   {
     segments: ['/api', '/health'],
@@ -39,6 +45,31 @@ const api: Route[] = [
 ]
 
 describe('compileRoutes', () => {
+  it('preserves metadata fields registered by a compiler integration', () => {
+    const route = {
+      segments: ['/api', '/users'],
+      metadata: {
+        GET: {
+          responseType: 'User',
+          cachePolicyType: '{ maxAge: 60 }',
+        },
+      },
+    } satisfies Route
+
+    const invalid: Route = {
+      segments: ['/invalid'],
+      metadata: { GET: {
+        // @ts-expect-error metadata fields must be registered explicitly
+        unknownType: 'string',
+      } },
+    }
+
+    const compiled = compileRoutes([{ routes: [route] }])
+
+    expect(compiled.code).toContain('"cachePolicy": { maxAge: 60 }')
+    void invalid
+  })
+
   it('emits a module of types specialised to the routes', () => {
     expect(compileRoutes([
       { routes: api },
