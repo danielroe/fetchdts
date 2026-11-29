@@ -20,6 +20,26 @@ export type RouteSegment
     | { type: 'dynamic' }
     | { type: 'wildcard' }
 
+/**
+ * Metadata fields a compiler integration owns, registered through module augmentation.
+ *
+ * Registering `cachePolicy` accepts `cachePolicyType` in {@link Route.metadata}, which the compiler
+ * emits as `cachePolicy`. Only the names are read: the emitted type is the string the entry supplies,
+ * so the type written beside a field here is ignored.
+ *
+ * @example
+ * ```ts
+ * declare module 'fetchdts/compiler' {
+ *   interface RouteMetadataExtension {
+ *     cachePolicy: unknown
+ *   }
+ * }
+ * ```
+ */
+export interface RouteMetadataExtension {}
+
+type RouteMetadata = EndpointMetadata & RouteMetadataExtension
+
 export interface Route {
   /**
    * The route, already split into segments. `fetchdts` does not parse route patterns; convert them
@@ -28,10 +48,11 @@ export interface Route {
   segments: RouteSegment[]
   /**
    * Types for the endpoint, per method, as source. `ALL` describes a handler registered for every
-   * method; a specific method takes precedence over it.
+   * method; a specific method takes precedence over it. Fields an integration registered on
+   * {@link RouteMetadataExtension} are accepted alongside these.
    */
   metadata?: {
-    [key in HTTPMethod | 'ALL']?: Partial<Record<`${keyof EndpointMetadata}Type`, string>>
+    [key in HTTPMethod | 'ALL']?: Partial<Record<`${Extract<keyof RouteMetadata, string>}Type`, string>>
   }
 }
 

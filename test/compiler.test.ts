@@ -3,6 +3,7 @@ import type { Route } from '../src/compiler'
 import { describe, expect, it } from 'vitest'
 import { compileRoutes } from '../src/compiler'
 import { DynamicParam, WildcardParam } from '../src/tree'
+import { cached } from './fixture/route-metadata'
 
 const api: Route[] = [
   {
@@ -39,6 +40,17 @@ const api: Route[] = [
 ]
 
 describe('compileRoutes', () => {
+  it('emits a metadata field an integration registered', () => {
+    const { code } = compileRoutes([
+      {
+        routes: [cached],
+      },
+    ])
+
+    expect(code).toContain('"response": { ok: true }')
+    expect(code).toContain('"cachePolicy": { maxAge: 60 }')
+  })
+
   it('emits a module of types specialised to the routes', () => {
     expect(compileRoutes([
       { routes: api },

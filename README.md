@@ -575,6 +575,40 @@ Constrained parameters collapse onto one node: `/users/:id(\d+)` and `/users/:sl
 single dynamic segment in the schema, so their response types are unioned. Radix-tree routers group
 them the same way and re-check the constraint per node, which a type cannot do.
 
+#### Consumer-owned metadata
+
+A compiler integration can register metadata fields of its own, which `fetchdts` carries through to
+the generated types without interpreting them:
+
+```ts
+declare module 'fetchdts/compiler' {
+  interface RouteMetadataExtension {
+    cachePolicy: unknown
+  }
+}
+
+const routes: Route[] = [
+  {
+    segments: ['/users'],
+    metadata: {
+      GET: { cachePolicyType: '{ maxAge: 60 }' },
+    },
+  },
+]
+
+const { code } = compileRoutes([
+  { routes },
+])
+```
+
+The generated endpoint metadata contains `cachePolicy: { maxAge: 60 }`, and a consumer reaches it
+through `TypedFetchResolvedMeta`. Only the name is taken from the registry: the emitted type is the
+string the entry supplies, so the type written beside a registered field has no effect.
+
+Module augmentation applies to the whole program, so every route producer compiled in it shares one
+set of registered fields, and registering a field for one integration accepts it from every route
+producer. A field nothing has registered is still a type error.
+
 ## Advanced Examples
 
 ### Typed Headers and Query Parameters
