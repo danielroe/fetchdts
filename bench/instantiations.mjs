@@ -33,7 +33,9 @@ import { fileURLToPath } from 'node:url'
 const args = process.argv.slice(2)
 function arg(name, fallback) {
   const index = args.indexOf(`--${name}`)
-  return index === -1 ? fallback : args[index + 1]
+  return index === -1
+    ? fallback
+    : args[index + 1]
 }
 
 function count(name, fallback, minimum) {
@@ -89,13 +91,18 @@ for (let i = 0; i < routes; i++) {
     }
   }
 
-  paths.push({ prefix: segments.join(''), dynamic })
+  paths.push({
+    prefix: segments.join(''),
+    dynamic,
+  })
 }
 
 function stringify(node, indent = 2) {
   let output = ''
   for (const [key, value] of Object.entries(node)) {
-    const name = key.startsWith('[') ? key : `'${key}'`
+    const name = key.startsWith('[')
+      ? key
+      : `'${key}'`
     output += typeof value === 'string'
       ? `${' '.repeat(indent)}${name}: ${value}\n`
       : `${' '.repeat(indent)}${name}: {\n${stringify(value, indent + 2)}${' '.repeat(indent)}}\n`
@@ -128,7 +135,9 @@ source += 'declare const param: string\n\n'
 for (let i = 0; i < calls; i++) {
   const { prefix, dynamic } = paths[i % paths.length]
   const input = dynamic
-    ? template ? `\`${prefix}/\${param}\`` : `'${prefix}/1'`
+    ? template
+      ? `\`${prefix}/\${param}\``
+      : `'${prefix}/1'`
     : `'${prefix}'`
   source += `export const result${i} = $fetch(${input})\n`
   // an unresolved path yields `never`, which would otherwise satisfy every annotation and make a broken matcher look cheap
@@ -157,7 +166,12 @@ const tsc = path.join(root, 'node_modules/typescript/bin/tsc')
 try {
   let output
   try {
-    output = execFileSync(process.execPath, [tsc, '-p', dir, '--extendedDiagnostics'], { encoding: 'utf8' })
+    output = execFileSync(process.execPath, [
+      tsc,
+      '-p',
+      dir,
+      '--extendedDiagnostics',
+    ], { encoding: 'utf8' })
   }
   catch (error) {
     output = error.stdout || ''
@@ -168,8 +182,16 @@ try {
     process.exitCode = 1
   }
 
-  const wanted = ['Instantiations', 'Types', 'Memory used', 'Total time', 'Check time']
-  console.log(`routes=${routes} calls=${calls} depth=${depth}${siblings > 0 ? ` siblings=${siblings}` : ''}${template ? ' template' : ''}${ambiguous ? ' ambiguous' : ''}${validInput ? ' valid-input' : ''}${overloads ? ' overloads' : ''}${eagerInit ? ' eager-init' : ''} src=${path.relative(root, src) || 'src'}`)
+  const wanted = [
+    'Instantiations',
+    'Types',
+    'Memory used',
+    'Total time',
+    'Check time',
+  ]
+  console.log(`routes=${routes} calls=${calls} depth=${depth}${siblings > 0
+    ? ` siblings=${siblings}`
+    : ''}${template ? ' template' : ''}${ambiguous ? ' ambiguous' : ''}${validInput ? ' valid-input' : ''}${overloads ? ' overloads' : ''}${eagerInit ? ' eager-init' : ''} src=${path.relative(root, src) || 'src'}`)
   for (const line of output.split('\n')) {
     if (wanted.some(key => line.startsWith(key))) {
       console.log(`  ${line.trim()}`)

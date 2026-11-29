@@ -1,9 +1,10 @@
-shellEmulator: true
-
+minimumReleaseAgeExcludePrune: true
 trustPolicy: no-downgrade
+shellEmulator: true
 
 packages:
   - playground
+
 overrides:
   fetchdts: 'workspace:*'
 
