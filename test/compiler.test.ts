@@ -41,7 +41,11 @@ const api: Route[] = [
 
 describe('compileRoutes', () => {
   it('emits a metadata field an integration registered', () => {
-    const { code } = compileRoutes([{ routes: [cached] }])
+    const { code } = compileRoutes([
+      {
+        routes: [cached],
+      },
+    ])
 
     expect(code).toContain('"response": { ok: true }')
     expect(code).toContain('"cachePolicy": { maxAge: 60 }')

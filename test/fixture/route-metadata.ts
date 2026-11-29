@@ -8,5 +8,7 @@ declare module '../../src/compiler' {
 
 export const cached: Route = {
   segments: ['/api', '/cached'],
-  metadata: { GET: { responseType: '{ ok: true }', cachePolicyType: '{ maxAge: 60 }' } },
+  metadata: {
+    GET: { responseType: '{ ok: true }', cachePolicyType: '{ maxAge: 60 }' },
+  },
 }

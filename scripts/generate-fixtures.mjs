@@ -118,11 +118,26 @@ writeFileSync(augmentableTarget, `${augmentable.code}\n`)
 // a route set carrying a field an integration registered on `RouteMetadataExtension`, for the type
 // test that a consumer reaches it through `TypedFetchResolvedMeta`
 const registered = [
-  { segments: ['/api', '/cached'], metadata: { GET: { responseType: '{ ok: true }', cachePolicyType: '{ maxAge: 60 }' } } },
-  { segments: ['/api', '/users', DynamicParam], metadata: { ALL: { responseType: '{ id: number }', cachePolicyType: '{ maxAge: 0 }' } } },
+  {
+    segments: ['/api', '/cached'],
+    metadata: {
+      GET: { responseType: '{ ok: true }', cachePolicyType: '{ maxAge: 60 }' },
+    },
+  },
+  {
+    segments: ['/api', '/users', DynamicParam],
+    metadata: {
+      ALL: { responseType: '{ id: number }', cachePolicyType: '{ maxAge: 0 }' },
+    },
+  },
 ]
 
-const withMetadata = compileRoutes([{ routes: registered }], { name: 'MetadataRoutes' })
+const withMetadata = compileRoutes(
+  [
+    { routes: registered },
+  ],
+  { name: 'MetadataRoutes' },
+)
 const metadataTarget = fileURLToPath(new URL('../test/fixture/generated-metadata.ts', import.meta.url))
 writeFileSync(metadataTarget, `${withMetadata.code}\n`)
 

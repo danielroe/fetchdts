@@ -587,10 +587,18 @@ declare module 'fetchdts/compiler' {
   }
 }
 
-compileRoutes([{ routes: [{
-  segments: ['/users'],
-  metadata: { GET: { cachePolicyType: '{ maxAge: 60 }' } },
-}] }])
+const routes: Route[] = [
+  {
+    segments: ['/users'],
+    metadata: {
+      GET: { cachePolicyType: '{ maxAge: 60 }' },
+    },
+  },
+]
+
+const { code } = compileRoutes([
+  { routes },
+])
 ```
 
 The generated endpoint metadata contains `cachePolicy: { maxAge: 60 }`, and a consumer reaches it
