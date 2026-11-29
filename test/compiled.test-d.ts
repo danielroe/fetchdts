@@ -70,9 +70,9 @@ describe('the compiler output', () => {
     await $fetch('/api/nope')
     // @ts-expect-error method not registered
     await $fetch('/api/health', { method: 'PUT' })
-    // @ts-expect-error body does not match
     await $fetch('/api/users', {
       method: 'POST',
+      // @ts-expect-error body does not match
       body: { name: 1 },
     })
   })
@@ -198,9 +198,9 @@ describe('a single signature offering completions and validation', () => {
     await request('/api/nope')
     // @ts-expect-error method not registered
     await request('/api/health', { method: 'PUT' })
-    // @ts-expect-error body does not match
     await request('/api/users', {
       method: 'POST',
+      // @ts-expect-error body does not match
       body: { name: 1 },
     })
   })

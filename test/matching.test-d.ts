@@ -339,9 +339,9 @@ describe('the documented fetch signature', () => {
     request('/api/nope')
     // @ts-expect-error method not registered at this path
     request('/api/health', { method: 'PUT' })
-    // @ts-expect-error body does not match
     request('/api/users', {
       method: 'POST',
+      // @ts-expect-error body does not match
       body: { name: 1 },
     })
   })
