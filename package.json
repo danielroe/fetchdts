@@ -21,7 +21,7 @@
     "url": "https://roe.dev"
   },
   "license": "MIT",
-  "repository": "unjs/fetchdts",
+  "repository": "danielroe/fetchdts",
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
