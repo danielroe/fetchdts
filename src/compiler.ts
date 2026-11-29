@@ -21,11 +21,11 @@ export type RouteSegment
     | { type: 'wildcard' }
 
 /**
- * Consumer-owned metadata fields accepted by the route compiler.
+ * Metadata fields a compiler integration owns, registered through module augmentation.
  *
- * Compiler integrations can register fields through module augmentation. The field values are
- * used only to constrain their names; fetchdts emits the supplied type source without interpreting
- * its semantics.
+ * Registering `cachePolicy` accepts `cachePolicyType` in {@link Route.metadata}, which the compiler
+ * emits as `cachePolicy`. Only the names are read: the emitted type is the string the entry supplies,
+ * so the type written beside a field here is ignored.
  *
  * @example
  * ```ts
@@ -48,7 +48,8 @@ export interface Route {
   segments: RouteSegment[]
   /**
    * Types for the endpoint, per method, as source. `ALL` describes a handler registered for every
-   * method; a specific method takes precedence over it.
+   * method; a specific method takes precedence over it. Fields an integration registered on
+   * {@link RouteMetadataExtension} are accepted alongside these.
    */
   metadata?: {
     [key in HTTPMethod | 'ALL']?: Partial<Record<`${Extract<keyof RouteMetadata, string>}Type`, string>>

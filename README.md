@@ -471,27 +471,6 @@ where a merged route reaches neither.
 Method names are uppercased, as a router compares them case-insensitively, and a route with no
 segments is emitted as `'/'`.
 
-### Consumer-owned metadata
-
-A compiler integration can register additional metadata fields without asking fetchdts to
-interpret them:
-
-```ts
-declare module 'fetchdts/compiler' {
-  interface RouteMetadataExtension {
-    cachePolicy: unknown
-  }
-}
-
-compileRoutes([{ routes: [{
-  segments: ['/users'],
-  metadata: { GET: { cachePolicyType: '{ maxAge: 60 }' } },
-}] }])
-```
-
-The generated endpoint metadata contains `cachePolicy: { maxAge: 60 }`. Unknown fields remain type
-errors.
-
 Route segments, method names and metadata fields come from whatever generated them, so every lookup
 table built from them has a null prototype, a metadata value that is not a string is skipped, and an
 interface name, a module specifier or a segment the compiler cannot emit is a `TypeError` rather than
@@ -595,6 +574,32 @@ and converts between them, reporting each lossy step rather than silently wideni
 Constrained parameters collapse onto one node: `/users/:id(\d+)` and `/users/:slug([a-z]+)` share a
 single dynamic segment in the schema, so their response types are unioned. Radix-tree routers group
 them the same way and re-check the constraint per node, which a type cannot do.
+
+#### Consumer-owned metadata
+
+A compiler integration can register metadata fields of its own, which `fetchdts` carries through to
+the generated types without interpreting them:
+
+```ts
+declare module 'fetchdts/compiler' {
+  interface RouteMetadataExtension {
+    cachePolicy: unknown
+  }
+}
+
+compileRoutes([{ routes: [{
+  segments: ['/users'],
+  metadata: { GET: { cachePolicyType: '{ maxAge: 60 }' } },
+}] }])
+```
+
+The generated endpoint metadata contains `cachePolicy: { maxAge: 60 }`, and a consumer reaches it
+through `TypedFetchResolvedMeta`. Only the name is taken from the registry: the emitted type is the
+string the entry supplies, so the type written beside a registered field has no effect.
+
+Module augmentation applies to the whole program, so every route producer compiled in it shares one
+set of registered fields, and registering a field for one integration accepts it from every route
+producer. A field nothing has registered is still a type error.
 
 ## Advanced Examples
 
