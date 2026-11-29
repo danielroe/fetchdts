@@ -41,8 +41,14 @@ describe('the compiler output', () => {
   })
 
   it('narrows by method, including the every-method form', async () => {
-    expectTypeOf(await $fetch('/api/users', { method: 'POST', body: { name: 'x' } })).toEqualTypeOf<{ id: number }>()
-    expectTypeOf(await $fetch('/api/search', { method: 'POST', body: { query: 'x' } })).toEqualTypeOf<{ results: string[], total: number }>()
+    expectTypeOf(await $fetch('/api/users', {
+      method: 'POST',
+      body: { name: 'x' },
+    })).toEqualTypeOf<{ id: number }>()
+    expectTypeOf(await $fetch('/api/search', {
+      method: 'POST',
+      body: { query: 'x' },
+    })).toEqualTypeOf<{ results: string[], total: number }>()
     expectTypeOf(await $fetch('/api/search', { method: 'PATCH' })).toEqualTypeOf<{ results: string[] }>()
     expectTypeOf(await $fetch('/api/ping', { method: 'DELETE' })).toEqualTypeOf<'pong'>()
     expectTypeOf(await $fetch('/api/health', { method: 'head' })).toEqualTypeOf<{ status: 'ok' }>()
@@ -64,8 +70,11 @@ describe('the compiler output', () => {
     await $fetch('/api/nope')
     // @ts-expect-error method not registered
     await $fetch('/api/health', { method: 'PUT' })
-    // @ts-expect-error body does not match
-    await $fetch('/api/users', { method: 'POST', body: { name: 1 } })
+    await $fetch('/api/users', {
+      method: 'POST',
+      // @ts-expect-error body does not match
+      body: { name: 1 },
+    })
   })
 
   it('offers every path for completion', () => {
@@ -178,7 +187,10 @@ describe('a single signature offering completions and validation', () => {
     expectTypeOf(await request('/api/health')).toEqualTypeOf<{ status: 'ok' }>()
     expectTypeOf(await request('/api/users/1')).toEqualTypeOf<{ id: number, name: string }>()
     expectTypeOf(await request('/api/health?cache=0')).toEqualTypeOf<{ status: 'ok' }>()
-    expectTypeOf(await request('/api/users', { method: 'POST', body: { name: 'x' } })).toEqualTypeOf<{ id: number }>()
+    expectTypeOf(await request('/api/users', {
+      method: 'POST',
+      body: { name: 'x' },
+    })).toEqualTypeOf<{ id: number }>()
   })
 
   it('still rejects a typo, a bad method and a bad body', async () => {
@@ -186,8 +198,11 @@ describe('a single signature offering completions and validation', () => {
     await request('/api/nope')
     // @ts-expect-error method not registered
     await request('/api/health', { method: 'PUT' })
-    // @ts-expect-error body does not match
-    await request('/api/users', { method: 'POST', body: { name: 1 } })
+    await request('/api/users', {
+      method: 'POST',
+      // @ts-expect-error body does not match
+      body: { name: 1 },
+    })
   })
 })
 
@@ -216,7 +231,10 @@ describe('a path built from a runtime value', () => {
   it('still resolves a literal, a query string and a method', async () => {
     expectTypeOf(await request('/api/health')).toEqualTypeOf<{ status: 'ok' }>()
     expectTypeOf(await request('/api/health?x=1')).toEqualTypeOf<{ status: 'ok' }>()
-    expectTypeOf(await request('/api/users', { method: 'POST', body: { name: 'x' } })).toEqualTypeOf<{ id: number }>()
+    expectTypeOf(await request('/api/users', {
+      method: 'POST',
+      body: { name: 'x' },
+    })).toEqualTypeOf<{ id: number }>()
   })
 
   it('reports the methods a path answers, and rejects one it does not', async () => {

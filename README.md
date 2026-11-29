@@ -481,28 +481,32 @@ type.
 import { DynamicParam } from 'fetchdts'
 import { compileRoutes } from 'fetchdts/compiler'
 
-const { code } = compileRoutes([{ routes: [
+const { code } = compileRoutes([
   {
-    segments: ['/users'],
-    metadata: {
-      GET: {
-        responseType: 'User[]'
+    routes: [
+      {
+        segments: ['/users'],
+        metadata: {
+          GET: {
+            responseType: 'User[]'
+          },
+          POST: {
+            bodyType: '{ name: string }',
+            responseType: 'User'
+          }
+        }
       },
-      POST: {
-        bodyType: '{ name: string }',
-        responseType: 'User'
+      {
+        segments: ['/users', DynamicParam, '/posts'],
+        metadata: {
+          GET: {
+            responseType: 'Post[]'
+          }
+        }
       }
-    }
-  },
-  {
-    segments: ['/users', DynamicParam, '/posts'],
-    metadata: {
-      GET: {
-        responseType: 'Post[]'
-      }
-    }
+    ]
   }
-] }], { name: 'APISchema' })
+], { name: 'APISchema' })
 
 console.log(code)
 // Outputs the generated module
@@ -553,11 +557,15 @@ const routes = endpoints.flatMap(({ pattern, method, responseType }) =>
           : segment.replace(/\\(.)/g, '$1'),
     ),
     // a handler with no method is valid for every verb
-    metadata: { [method ?? 'ALL']: { responseType } },
+    metadata: {
+      [method ?? 'ALL']: { responseType }
+    },
   })),
 )
 
-const { code } = compileRoutes([{ routes }], { name: 'APISchema' })
+const { code } = compileRoutes([
+  { routes }
+], { name: 'APISchema' })
 ```
 
 For filesystem routes, [`unrouting`](https://github.com/unjs/unrouting) parses the major conventions
@@ -657,16 +665,20 @@ interface APISchema {
 method, as the generated file is several times smaller:
 
 ```ts
-compileRoutes([{ routes: [
+compileRoutes([
   {
-    segments: ['/api', '/hello'],
-    metadata: {
-      ALL: { responseType: '{ hello: string }' },
-      // a specific method takes precedence over `ALL`
-      POST: { bodyType: '{ name: string }', responseType: 'Created' }
-    }
+    routes: [
+      {
+        segments: ['/api', '/hello'],
+        metadata: {
+          ALL: { responseType: '{ hello: string }' },
+          // a specific method takes precedence over `ALL`
+          POST: { bodyType: '{ name: string }', responseType: 'Created' }
+        }
+      }
+    ]
   }
-] }])
+])
 ```
 
 ### Registering a Route Without a Return Type
@@ -676,9 +688,16 @@ still a route, and should stay callable rather than looking like a typo. Registe
 with nothing else declared:
 
 ```ts
-compileRoutes([{ routes: [
-  { segments: ['/api', '/proxy'], metadata: { ALL: {} } },
-] }])
+compileRoutes([
+  {
+    routes: [
+      {
+        segments: ['/api', '/proxy'],
+        metadata: { ALL: {} }
+      },
+    ]
+  }
+])
 
 // [Endpoint]: Record<HTTPMethod, {}>
 ```

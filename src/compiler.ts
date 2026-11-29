@@ -156,7 +156,19 @@ const reserved = new Set([
 ])
 
 /** the names the emitted module declares itself, which an interface it resolves against cannot take */
-const emitted = new Set(['Exact', 'Path', 'ValidInput', 'Response', 'Methods', 'ResponseHeaders', 'ErrorBody', 'RequestBody', 'RequestQuery', 'RequestHeaders', 'Requires'])
+const emitted = new Set([
+  'Exact',
+  'Path',
+  'ValidInput',
+  'Response',
+  'Methods',
+  'ResponseHeaders',
+  'ErrorBody',
+  'RequestBody',
+  'RequestQuery',
+  'RequestHeaders',
+  'Requires',
+])
 
 /** Escapes a segment interpolated into an emitted template literal type. */
 function templatePart(value: string): string {
@@ -211,7 +223,18 @@ export function compileRoutes(sets: RouteSet[], options?: CompileOptions): Compi
   if (typeof specifier !== 'string' || /['"\\\n\r]/.test(specifier)) {
     throw new TypeError(`Cannot import from ${JSON.stringify(specifier)}, which is not a valid module specifier.`)
   }
-  const imports = new Set<string>(['AnyHTTPMethod', 'TypedFetchErrorBody', 'TypedFetchMethods', 'TypedFetchRequestBody', 'TypedFetchRequestHeaders', 'TypedFetchRequestQuery', 'TypedFetchRequires', 'TypedFetchResponseBody', 'TypedFetchResponseHeaders', 'ValidFetchInput'])
+  const imports = new Set<string>([
+    'AnyHTTPMethod',
+    'TypedFetchErrorBody',
+    'TypedFetchMethods',
+    'TypedFetchRequestBody',
+    'TypedFetchRequestHeaders',
+    'TypedFetchRequestQuery',
+    'TypedFetchRequires',
+    'TypedFetchResponseBody',
+    'TypedFetchResponseHeaders',
+    'ValidFetchInput',
+  ])
   const tree: RouteTree = dict()
   const leaves: Leaf[] = []
   // a route set may repeat a route, and the counts a strategy is chosen by should not double
@@ -228,7 +251,9 @@ export function compileRoutes(sets: RouteSet[], options?: CompileOptions): Compi
         for (const key of segmentKeys(segment)) {
           // a wildcard consumes the remainder of a path, so nothing can follow it
           if (kind === 'wildcard') {
-            throw new TypeError(`Cannot compile a route with a segment after a wildcard: ${JSON.stringify(route.segments.map(part => typeof part === 'symbol' ? part.description : part))}.`)
+            throw new TypeError(`Cannot compile a route with a segment after a wildcard: ${JSON.stringify(route.segments.map(part => typeof part === 'symbol'
+              ? part.description
+              : part))}.`)
           }
           if (key === DynamicParam) {
             kind = 'dynamic'
@@ -255,7 +280,10 @@ export function compileRoutes(sets: RouteSet[], options?: CompileOptions): Compi
       // would be emitted as one no lookup could reach
       const methods = Object.entries(route.metadata || {})
         .filter((entry): entry is [string, Record<string, string>] => typeof entry[1] === 'object' && entry[1] !== null)
-        .map(([method, metadata]) => [method.toUpperCase(), metadata] as const)
+        .map(([method, metadata]) => [
+          method.toUpperCase(),
+          metadata,
+        ] as const)
       if (methods.length === 0) {
         continue
       }
@@ -269,12 +297,16 @@ export function compileRoutes(sets: RouteSet[], options?: CompileOptions): Compi
       // the schema cannot express, so types are collected per field rather than overwritten
       const endpoints = (node[Endpoint] = (node[Endpoint] as RouteTree) || dict()) as Record<string, Record<string, string[]>>
       for (const [method, metadata] of methods) {
-        const existing = endpoints[method] = Object.hasOwn(endpoints, method) ? endpoints[method]! : dict<string[]>()
+        const existing = endpoints[method] = Object.hasOwn(endpoints, method)
+          ? endpoints[method]!
+          : dict<string[]>()
         for (const [field, type] of Object.entries(metadata)) {
           if (typeof type !== 'string') {
             continue
           }
-          const types = existing[field] = Object.hasOwn(existing, field) ? existing[field]! : []
+          const types = existing[field] = Object.hasOwn(existing, field)
+            ? existing[field]!
+            : []
           if (!types.includes(type)) {
             types.push(type)
           }
@@ -285,9 +317,13 @@ export function compileRoutes(sets: RouteSet[], options?: CompileOptions): Compi
         keys,
         kind,
         // a route with no segments is the root, which is requested as `/`
-        path: kind === 'static' ? keys.join('') || '/' : undefined,
+        path: kind === 'static'
+          ? keys.join('') || '/'
+          : undefined,
       }
-      const id = `${kind}\u0000${keys.map(key => typeof key === 'symbol' ? key.description : key).join('\u0000')}`
+      const id = `${kind}\u0000${keys.map(key => typeof key === 'symbol'
+        ? key.description
+        : key).join('\u0000')}`
       if (!Object.hasOwn(seen, id)) {
         seen[id] = leaf
         leaves.push(leaf)
@@ -310,19 +346,39 @@ export function compileRoutes(sets: RouteSet[], options?: CompileOptions): Compi
 
   const body = stringifyRouteTree(tree).trimEnd()
   const code = [
-    `// generated by fetchdts, strategy ${strategy}, ${stats.routes} route${stats.routes === 1 ? '' : 's'}`,
+    `// generated by fetchdts, strategy ${strategy}, ${stats.routes} route${stats.routes === 1
+      ? ''
+      : 's'}`,
     `// (${stats.static} static, ${stats.dynamic} dynamic, ${stats.wildcard} wildcard)`,
     `import type { ${[...imports].sort().join(', ')} } from '${specifier}'`,
     ...options?.imports ?? [],
     '',
-    ...body === '' ? [`export interface ${name} {}`] : [`export interface ${name} {`, body, '}'],
+    ...body === ''
+      ? [`export interface ${name} {}`]
+      : [`export interface ${name} {`, body, '}'],
     '',
-    ...table ? [exact(name, leaves), ''] : [],
-    ...union ? [pathUnion(leaves), ''] : [`export type Path = AnyFetchPath`, ''],
+    ...table
+      ? [
+          exact(name, leaves),
+          '',
+        ]
+      : [],
+    ...union
+      ? [
+          pathUnion(leaves),
+          '',
+        ]
+      : [`export type Path = AnyFetchPath`, ''],
     accessors(target, table),
   ].join('\n')
 
-  return { code, strategy, stats, imports: [...imports].sort(), toString: () => code }
+  return {
+    code,
+    strategy,
+    stats,
+    imports: [...imports].sort(),
+    toString: () => code,
+  }
 }
 
 /**
@@ -370,7 +426,9 @@ function pathUnion(leaves: Leaf[]): string {
 /** The forms one route takes as a path. A trailing wildcard contributes a second form without it. */
 function pathMembers(leaf: Leaf): string[] {
   if (leaf.path !== undefined) {
-    return [JSON.stringify(leaf.path)]
+    return [
+      JSON.stringify(leaf.path),
+    ]
   }
   // `null` is a parameter, which takes at least one character
   const parts: Array<string | null> = []
@@ -387,7 +445,9 @@ function pathMembers(leaf: Leaf): string[] {
       parts.push(key as string)
     }
   }
-  const members = [renderPath(parts)]
+  const members = [
+    renderPath(parts),
+  ]
   if (wildcard !== -1) {
     members.push(renderPath(parts.filter((_, index) => index !== wildcard)))
   }
@@ -403,7 +463,9 @@ function renderPath(parts: Array<string | null>): string {
     // a wildcard at the root consumes the whole path, so the form without it is the root itself
     return JSON.stringify(parts.join('') || '/')
   }
-  return `\`${parts.map(part => part === null ? placeholder : templatePart(part)).join('')}\``
+  return `\`${parts.map(part => part === null
+    ? placeholder
+    : templatePart(part)).join('')}\``
 }
 
 /** The accessors a consumer builds its signatures from. */
@@ -464,13 +526,17 @@ function stringifyRouteTree(tree: RouteTree, indent = 2, metadata = false): stri
     }
     // the `Type` suffix belongs to metadata fields (`responseType` -> `response`); a static
     // segment that happens to end in `Type` keeps its name
-    const key = symbolNames[_key] || JSON.stringify(metadata ? (_key as string).replace(/Type$/, '') : _key as string)
+    const key = symbolNames[_key] || JSON.stringify(metadata
+      ? (_key as string).replace(/Type$/, '')
+      : _key as string)
     if (_key === Endpoint) {
       properties += `${' '.repeat(indent)}${key}: ${stringifyEndpoints(value as Record<string, Record<string, string[]>>, indent)}\n`
     }
     else if (Array.isArray(value)) {
       // each type is parenthesised, as arbitrary type source may not be safe to union unbracketed
-      const type = value.length > 1 ? value.map(t => `(${t})`).join(' | ') : value[0]
+      const type = value.length > 1
+        ? value.map(t => `(${t})`).join(' | ')
+        : value[0]
       properties += `${' '.repeat(indent)}${key}: ${type}\n`
     }
     else if (typeof value === 'string') {
@@ -506,7 +572,9 @@ function stringifyEndpoints(endpoints: Record<string, Record<string, string[]>>,
     : 'HTTPMethod'
   const record = `Record<${covered}, {\n${stringifyRouteTree(all as unknown as RouteTree, indent + 2, true)}${' '.repeat(indent)}}>`
 
-  return specific ? `${record} & ${specific}` : record
+  return specific
+    ? `${record} & ${specific}`
+    : record
 }
 
 function segmentKeys(segment: RouteSegment): Array<string | symbol> {
@@ -533,7 +601,11 @@ function staticKeys(value: string): string[] {
     throw new TypeError(`Static route segments must be strings, received ${JSON.stringify(value)}.`)
   }
   const origin = value.match(/^[a-z][a-z\d+\-.]*:\/\/[^/]*/i)?.[0]
-  const path = origin ? value.slice(origin.length) : value
+  const path = origin
+    ? value.slice(origin.length)
+    : value
   const segments = path.split('/').filter(segment => segment !== '').map(segment => `/${segment}`)
-  return origin ? [origin, ...segments] : segments
+  return origin
+    ? [origin, ...segments]
+    : segments
 }

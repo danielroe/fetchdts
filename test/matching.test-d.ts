@@ -145,7 +145,10 @@ describe('methods written in lowercase', () => {
   })
 
   it('is accepted in the init', () => {
-    const init: TypedFetchRequestInit<Overlapping, '/api/123', 'post'> = { method: 'post', body: { id: 1 } }
+    const init: TypedFetchRequestInit<Overlapping, '/api/123', 'post'> = {
+      method: 'post',
+      body: { id: 1 },
+    }
     expectTypeOf(init.body).toEqualTypeOf<{ id: number }>()
     expectTypeOf(init.method).toEqualTypeOf<'POST' | 'post'>()
   })
@@ -320,7 +323,10 @@ describe('the documented fetch signature', () => {
     expectTypeOf(request('/api/files/a/b')).toEqualTypeOf<'file'>()
     expectTypeOf(request('/api/files')).toEqualTypeOf<'file'>()
     expectTypeOf(request('/api/health?cache=0')).toEqualTypeOf<'ok'>()
-    expectTypeOf(request('/api/users', { method: 'POST', body: { name: 'x' } })).toEqualTypeOf<'made'>()
+    expectTypeOf(request('/api/users', {
+      method: 'POST',
+      body: { name: 'x' },
+    })).toEqualTypeOf<'made'>()
   })
 
   it('types a path built from a runtime value', () => {
@@ -333,8 +339,11 @@ describe('the documented fetch signature', () => {
     request('/api/nope')
     // @ts-expect-error method not registered at this path
     request('/api/health', { method: 'PUT' })
-    // @ts-expect-error body does not match
-    request('/api/users', { method: 'POST', body: { name: 1 } })
+    request('/api/users', {
+      method: 'POST',
+      // @ts-expect-error body does not match
+      body: { name: 1 },
+    })
   })
 })
 
@@ -354,7 +363,9 @@ describe('a composable wrapping the fetch signature', () => {
     _url: MaybeRefOrGetter<T> & ValidFetchInput<Composable, T, M>,
     _options?: TypedFetchRequestInit<Composable, T, M> & { method?: M },
   ): { data: Ref<TypedFetchResponseBody<Composable, T, M> | null> } {
-    return { data: { value: null } } as never
+    return {
+      data: { value: null },
+    } as never
   }
 
   it('types a path passed directly', () => {
@@ -492,7 +503,10 @@ describe('a materialised path union', () => {
     expectTypeOf(request('/api/health')).toEqualTypeOf<'ok'>()
     expectTypeOf(request('/api/users/1')).toEqualTypeOf<'user'>()
     expectTypeOf(request('/api/health?cache=0')).toEqualTypeOf<'ok'>()
-    expectTypeOf(request('/api/users', { method: 'POST', body: { name: 'x' } })).toEqualTypeOf<'made'>()
+    expectTypeOf(request('/api/users', {
+      method: 'POST',
+      body: { name: 'x' },
+    })).toEqualTypeOf<'made'>()
     // @ts-expect-error no such path
     request('/api/nope')
   })
@@ -542,7 +556,10 @@ describe('request field accessors', () => {
       retries?: number
     }
 
-    const options: Extended<'/api/users', 'POST'> = { body: { name: 'x' }, retries: 2 }
+    const options: Extended<'/api/users', 'POST'> = {
+      body: { name: 'x' },
+      retries: 2,
+    }
     expectTypeOf(options.body).toEqualTypeOf<{ name: string } | undefined>()
     expectTypeOf(options.retries).toEqualTypeOf<number | undefined>()
   })
@@ -681,8 +698,12 @@ describe('telling a declared field from a fallback', () => {
   })
 
   it('lets a request carry headers beyond the declared ones', () => {
-    expectTypeOf(request).toBeCallableWith('/api/guarded', { headers: { 'x-token': 't', 'x-extra': 'e' } })
-    expectTypeOf(request).toBeCallableWith('/api/open', { headers: { anything: 'goes' } })
+    expectTypeOf(request).toBeCallableWith('/api/guarded', {
+      headers: { 'x-token': 't', 'x-extra': 'e' },
+    })
+    expectTypeOf(request).toBeCallableWith('/api/open', {
+      headers: { anything: 'goes' },
+    })
   })
 })
 

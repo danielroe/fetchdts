@@ -45,7 +45,10 @@ describe('fetchdts', () => {
   it('should accept options for paths reached through a parameter', () => {
     expectTypeOf(infer('/api/dynamic', { method: 'POST' })).toEqualTypeOf<{ type: 'dynamic', method: 'POST' }>()
     // the wildcard endpoint declares a body, which is required as it would be for a static path
-    expectTypeOf(infer('https://jsonplaceholder.typicode.com/anything', { method: 'GET', body: { id: true } })).toEqualTypeOf<string>()
+    expectTypeOf(infer('https://jsonplaceholder.typicode.com/anything', {
+      method: 'GET',
+      body: { id: true },
+    })).toEqualTypeOf<string>()
 
     // @ts-expect-error missing body
     infer('https://jsonplaceholder.typicode.com/anything', { method: 'GET' })
@@ -75,7 +78,10 @@ describe('fetchdts', () => {
     infer('/headers/request', { method: 'POST', headers: {} })
 
     // @ts-expect-error authorization header should be a string
-    infer('/headers/request', { method: 'POST', headers: { authorization: 12 } })
+    infer('/headers/request', {
+      method: 'POST',
+      headers: { authorization: 12 },
+    })
 
     // requires authorization and also accepts additional headers
     infer('/headers/request', {
